@@ -33,6 +33,13 @@ with st.sidebar:
     st.subheader("Settings")
     api_url = st.text_input("API Base URL", value=API_BASE_URL, help="Backend FastAPI base URL")
     show_raw = st.checkbox("Show raw response", value=False)
+    user_api_key = st.text_input(
+        "OpenAI API key",
+        type="password",
+        value=st.session_state.get("user_api_key", ""),
+        help="Optional: your key will be sent only with this request and not stored on the server.",
+    )
+    st.session_state["user_api_key"] = user_api_key
     max_tokens = st.slider(
         "Max answer tokens",
         min_value=256,
@@ -121,7 +128,7 @@ if st.session_state.thinking and st.session_state.pending_prompt:
                 try:
                     resp = requests.post(
                         f"{api_url}/ask",
-                        json={"question": pending, "max_tokens": int(max_tokens)},
+                        json={"question": pending, "max_tokens": int(max_tokens), "api_key": st.session_state.get("user_api_key")},
                         timeout=90,
                     )
                     dt_ms = int((time.time() - t0) * 1000.0)
